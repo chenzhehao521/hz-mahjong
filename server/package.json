@@ -1,0 +1,18 @@
+{
+  "name": "hz-mahjong-room",
+  "version": "1.0.0",
+  "private": true,
+  "description": "杭州麻将 · 单房间联机（人机补位）",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

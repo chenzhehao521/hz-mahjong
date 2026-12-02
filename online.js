@@ -21,14 +21,9 @@
   function wsUrl() {
     const q = new URLSearchParams(location.search).get('ws');
     if (q) return q;
+    // 用文件直接打开时才连本机。https 页面的端口是空的，不能据此判断成本机。
+    if (location.protocol === 'file:') return 'ws://127.0.0.1:3000/ws';
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    if (location.port && location.port !== '80' && location.port !== '443') {
-      return `${proto}//${location.hostname}:${location.port}/ws`;
-    }
-    // file:// 或未走联机服时，默认连本机 3000
-    if (!location.port || location.protocol === 'file:') {
-      return 'ws://127.0.0.1:3000/ws';
-    }
     return `${proto}//${location.host}/ws`;
   }
 
@@ -454,7 +449,7 @@
     const links = data.public ? [data.public] : ((data.lan && data.lan.length) ? data.lan : [here]);
     const title = data.public ? '发给朋友（任意网络，复制这个）' : '发给朋友（同一 WiFi）';
     box.innerHTML = '<b>' + title + '</b><br>' + links.map(u =>
-      `<div style="margin-top:6px">${u}</div>`
+      `<input readonly value="${u}" style="width:100%;margin-top:6px;font:inherit;font-weight:800;padding:6px 8px;border:3px solid #111;background:#fff">`
     ).join('') +
       `<button class="tbtn" id="olCopy" style="margin-top:8px">复制链接</button>`;
     const btn = document.getElementById('olCopy');

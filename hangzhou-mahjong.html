@@ -57,11 +57,11 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 .opp.dealer .dz{display:inline-block}
 .opp .pname .sc{margin-left:auto;font-weight:900;color:var(--pk-ink);font-size:12px}
 .opp .backs{display:flex;flex-wrap:wrap;gap:3px;margin-top:7px}
-.backtile{position:relative;width:22px;height:32px;flex:0 0 auto;border-radius:0;border:2px solid #000;
-  background:#4ecdc4;box-shadow:0 3px 0 #000,2px 5px 0 #000}
-.backtile::after{content:"";position:absolute;inset:3px;border:2px solid #000;border-radius:0}
+.backtile{position:relative;width:22px;height:30px;flex:0 0 auto;border-radius:0;border:2px solid #000;
+  background:#4ecdc4;box-shadow:2px 2px 0 #000}
+.backtile::after{content:"";position:absolute;inset:3px;border:1px solid #000;border-radius:0}
 .minitile{position:relative;display:inline-flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;width:26px;height:36px;border-radius:0;border:2px solid #000;
-  background:#fffdf6;box-shadow:0 3px 0 #e7d3a4,0 5px 0 #000;
+  background:#fffdf6;box-shadow:2px 2px 0 #000;
   font-weight:700;font-size:8px;font-family:"STKaiti","KaiTi","Microsoft YaHei",serif}
 
 /* ===== 图形化牌面 ===== */
@@ -111,10 +111,10 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 .river{position:absolute;z-index:2}
 .river .rlabel{display:inline-block;font-size:12px;font-weight:900;color:#000;background:#fff;border:2px solid #000;padding:2px 8px;margin-bottom:6px;letter-spacing:.04em;box-shadow:3px 3px 0 #000}
 .river .rtiles{display:flex;flex-wrap:wrap;gap:6px}
-.dt{position:relative;display:inline-flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;width:30px;height:42px;border-radius:0;border:2px solid #000;
-  background:#fffdf6;box-shadow:0 3px 0 #e7d3a4,0 5px 0 #000;
+.dt{position:relative;display:inline-flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;width:30px;height:40px;border-radius:0;border:2px solid #000;
+  background:#fffdf6;box-shadow:2px 2px 0 #000;
   font-weight:700;font-size:8px;font-family:"STKaiti","KaiTi","Microsoft YaHei",serif;animation:tileIn .2s var(--spring)}
-.dt.last{box-shadow:0 3px 0 #e7d3a4,0 5px 0 #000,4px 7px 0 var(--pk-red)}
+.dt.last{box-shadow:2px 2px 0 var(--pk-red)}
 .dt.joker{background:var(--pk-yellow)}
 @keyframes tileIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 #river-2{left:50%;top:170px;transform:translateX(-50%);width:480px}
@@ -129,25 +129,23 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 .sw{color:#454f70}.dzr{color:#c0392b}.dzg{color:#1e7d43}.dzb{color:#7d8db0}
 
 /* ===== 底部（玩家） ===== */
-#bottom{height:210px;background:#fff;border-top:4px solid #000;display:flex;align-items:center;padding:0 24px 10px;gap:20px;position:relative;z-index:5;box-shadow:0 -8px 0 var(--pk-yellow)}
-#bottom.yourturn{background:#fff;box-shadow:0 -8px 0 var(--pk-red)}
+#bottom{height:188px;background:#fff;border-top:4px solid #000;display:flex;align-items:center;padding:0 24px;gap:20px;position:relative;z-index:5;box-shadow:inset 0 6px 0 var(--pk-yellow)}
+#bottom.yourturn{background:#fff;box-shadow:inset 0 6px 0 var(--pk-red)}
 #melds0{display:flex;gap:8px;align-items:center;min-width:100px;max-width:32%;flex-wrap:wrap}
 .meldgroup{display:flex;gap:3px;background:var(--pk-mint);padding:6px;border:3px solid #000;border-radius:0;box-shadow:4px 4px 0 #000}
 #handwrap{flex:1;display:flex;justify-content:center}
-#hand{display:flex;gap:8px;align-items:flex-end;padding-bottom:10px}
-.tile{position:relative;width:56px;height:86px;flex:0 0 56px;border-radius:0;border:3px solid #000;
-  background:#fffdf6;
-  box-shadow:0 4px 0 #f3e4c0,0 8px 0 #d9c091,0 11px 0 #000;
+#hand{display:flex;gap:6px;align-items:flex-end;padding-bottom:4px}
+.tile{position:relative;width:54px;height:76px;flex:0 0 54px;border-radius:0;border:2px solid #000;
+  background:#fffdf6;box-shadow:2px 2px 0 #000;
   display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;cursor:pointer;
-  transition:transform .3s var(--spring),box-shadow .3s var(--spring);font-size:15px;font-family:"STKaiti","KaiTi","Microsoft YaHei",serif}
-.tile::before{content:"";position:absolute;inset:6px 6px 16px 6px;border-radius:0;border:2px solid #000;pointer-events:none;background:transparent}
-.tile:hover{transform:translateY(-14px) rotate(-2deg);box-shadow:0 4px 0 #f3e4c0,0 8px 0 #d9c091,0 11px 0 #000,6px 16px 0 var(--pk-yellow)}
-.tile.drawn{margin-left:22px;transform:translateY(-12px) rotate(2deg);
-  box-shadow:0 4px 0 #f3e4c0,0 8px 0 #d9c091,0 11px 0 #000,6px 16px 0 var(--pk-red)}
+  transition:transform .2s var(--spring);font-size:15px;font-family:"STKaiti","KaiTi","Microsoft YaHei",serif}
+.tile::before{content:"";position:absolute;inset:4px;border:1px solid rgba(0,0,0,.18);pointer-events:none;background:transparent}
+.tile:hover{transform:translateY(-8px)}
+.tile.drawn{margin-left:16px;transform:translateY(-6px);box-shadow:3px 3px 0 var(--pk-red)}
 .tile.joker{background:var(--pk-yellow)}
 .tile.noglow{cursor:default}
-.tile.noglow:hover{transform:none;box-shadow:0 4px 0 #f3e4c0,0 8px 0 #d9c091,0 11px 0 #000}
-.tile.noglow.drawn{transform:translateY(-12px) rotate(2deg);box-shadow:0 4px 0 #f3e4c0,0 8px 0 #d9c091,0 11px 0 #000,6px 16px 0 var(--pk-red)}
+.tile.noglow:hover{transform:none}
+.tile.noglow.drawn{transform:translateY(-6px)}
 #pinfo{width:140px;text-align:right;font-size:14px;color:#000;line-height:1.55;font-weight:700}
 #pinfo .nm{color:#000;font-size:20px;font-weight:900;letter-spacing:-.02em}
 #pinfo .hint{font-size:11px}

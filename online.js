@@ -96,7 +96,7 @@
     document.body.appendChild(bar);
     const css = document.createElement('style');
     css.textContent = `
-      #guestBar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:4px solid #111;padding:12px 16px 16px;box-shadow:0 -6px 0 #111}
+      #guestBar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:4px solid #000;padding:12px 16px 16px;box-shadow:0 -8px 0 #ffe66d}
       body.guest-mode #app{filter:none}
       body.guest-mode #bottom{display:none}
       body.guest-mode #guestBar{display:block}

@@ -101,10 +101,8 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 #opp-1{right:8px;top:50%;transform:translateY(-50%);align-items:flex-end}
 #opp-3 .oppCard,#opp-1 .oppCard{transform:none;padding:8px 8px}
 #opp-3.turn .oppCard,#opp-1.turn .oppCard{transform:none;box-shadow:6px 6px 0 var(--pk-red)}
-#opp-3 .backs,#opp-1 .backs{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:1px;margin-top:6px}
-#opp-3 .backtile,#opp-1 .backtile{width:26px;height:18px}
-#opp-3 .backtile{transform:rotate(90deg);margin:4px 0}
-#opp-1 .backtile{transform:rotate(-90deg);margin:4px 0}
+#opp-3 .backs,#opp-1 .backs{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:3px;margin-top:6px}
+#opp-3 .backtile,#opp-1 .backtile{width:30px;height:18px;transform:none;margin:0}
 #opp-3 .omelds,#opp-1 .omelds{flex-direction:column;align-items:center}
 /* 左侧累计净胜 */
 #careerBoard{display:none;position:absolute;left:16px;top:52%;transform:translateY(-50%) rotate(-2deg);z-index:4;background:#fff;border:4px solid #000;border-radius:0;box-shadow:6px 6px 0 var(--pk-yellow);padding:12px 14px;min-width:128px}
@@ -115,7 +113,7 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 #careerBoard .crow b.neg{color:var(--pk-red)}
 
 /* ===== 牌河（各家出的牌） ===== */
-.river{position:absolute;z-index:2}
+.river{position:absolute;z-index:4}
 .river .rlabel{display:inline-block;font-size:12px;font-weight:900;color:#000;background:#fff;border:2px solid #000;padding:2px 8px;margin-bottom:6px;letter-spacing:.04em;box-shadow:3px 3px 0 #000}
 .river .rtiles{display:flex;flex-wrap:wrap;gap:6px}
 .dt{position:relative;display:inline-flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;width:30px;height:40px;border-radius:0;border:2px solid #000;
@@ -125,12 +123,14 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 .dt.joker{background:var(--pk-yellow)}
 @keyframes tileIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 #river-2{left:50%;top:118px;transform:translateX(-50%);width:420px}
-#river-3{left:78px;top:50%;transform:translateY(-50%);width:120px}
-#river-1{right:78px;top:50%;transform:translateY(-50%);width:120px}
-#river-3 .rtiles,#river-1 .rtiles{flex-direction:column;flex-wrap:wrap;max-height:240px;align-content:flex-start}
-#river-1 .rtiles{align-items:flex-end;align-content:flex-end}
-#river-3 .dt{transform:rotate(90deg);margin:5px 0}
-#river-1 .dt{transform:rotate(-90deg);margin:5px 0}
+#river-3{left:132px;top:50%;transform:translateY(-50%);width:300px}
+#river-1{right:132px;top:50%;transform:translateY(-50%);width:300px}
+#river-3 .rtiles,#river-1 .rtiles{flex-direction:row;flex-wrap:wrap;max-width:300px;max-height:none}
+#river-1 .rtiles{justify-content:flex-end}
+#river-3 .dt,#river-1 .dt{width:40px;height:28px;transform:none;margin:0;overflow:hidden}
+#river-3 .dt .face,#river-1 .dt .face{inset:auto;width:22px;height:34px;left:50%;top:50%}
+#river-3 .dt .face{transform:translate(-50%,-50%) rotate(90deg)}
+#river-1 .dt .face{transform:translate(-50%,-50%) rotate(-90deg)}
 #river-0{left:50%;bottom:8px;transform:translateX(-50%);width:520px}
 #river-0 .rlabel{text-align:center}
 

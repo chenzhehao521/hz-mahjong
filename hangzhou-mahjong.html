@@ -95,10 +95,17 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 .ochip.ang{background:var(--pk-mint)}
 .ochip .minitile{width:20px;height:27px;font-size:7px}
 .opp .facedown{justify-content:center}
-#opp-2{left:50%;top:14px;transform:translateX(-50%)}
-#opp-2 .backs{max-width:420px}
-#opp-3{left:16px;top:16%}
-#opp-1{right:16px;top:16%;align-items:flex-end}
+#opp-2{left:50%;top:10px;transform:translateX(-50%)}
+#opp-2 .backs{flex-wrap:nowrap;justify-content:center;max-width:none}
+#opp-3{left:8px;top:50%;transform:translateY(-50%)}
+#opp-1{right:8px;top:50%;transform:translateY(-50%);align-items:flex-end}
+#opp-3 .oppCard,#opp-1 .oppCard{transform:none;padding:8px 8px}
+#opp-3.turn .oppCard,#opp-1.turn .oppCard{transform:none;box-shadow:6px 6px 0 var(--pk-red)}
+#opp-3 .backs,#opp-1 .backs{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:1px;margin-top:6px}
+#opp-3 .backtile,#opp-1 .backtile{width:26px;height:18px}
+#opp-3 .backtile{transform:rotate(90deg);margin:4px 0}
+#opp-1 .backtile{transform:rotate(-90deg);margin:4px 0}
+#opp-3 .omelds,#opp-1 .omelds{flex-direction:column;align-items:center}
 /* 左侧累计净胜 */
 #careerBoard{display:none;position:absolute;left:16px;top:52%;transform:translateY(-50%) rotate(-2deg);z-index:4;background:#fff;border:4px solid #000;border-radius:0;box-shadow:6px 6px 0 var(--pk-yellow);padding:12px 14px;min-width:128px}
 #careerBoard.show{display:block}
@@ -117,11 +124,14 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 .dt.last{box-shadow:2px 2px 0 var(--pk-red)}
 .dt.joker{background:var(--pk-yellow)}
 @keyframes tileIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
-#river-2{left:50%;top:170px;transform:translateX(-50%);width:480px}
-#river-3{left:16px;bottom:56px;width:310px}
-#river-1{right:16px;bottom:56px;width:310px}
-#river-1 .rtiles{justify-content:flex-end}
-#river-0{left:50%;bottom:12px;transform:translateX(-50%);width:640px}
+#river-2{left:50%;top:118px;transform:translateX(-50%);width:420px}
+#river-3{left:78px;top:50%;transform:translateY(-50%);width:120px}
+#river-1{right:78px;top:50%;transform:translateY(-50%);width:120px}
+#river-3 .rtiles,#river-1 .rtiles{flex-direction:column;flex-wrap:wrap;max-height:240px;align-content:flex-start}
+#river-1 .rtiles{align-items:flex-end;align-content:flex-end}
+#river-3 .dt{transform:rotate(90deg);margin:5px 0}
+#river-1 .dt{transform:rotate(-90deg);margin:5px 0}
+#river-0{left:50%;bottom:8px;transform:translateX(-50%);width:520px}
 #river-0 .rlabel{text-align:center}
 
 /* 牌面字符配色 */
@@ -733,6 +743,8 @@ function applyGang(seat,type,code){
 }
 
 /* ---- 出牌与响牌 ---- */
+function chiCount(seat){return G.melds[seat].filter(m=>m.type==='chi').length;}
+function canChiMore(seat){return !!G.cfg.chi&&chiCount(seat)<2;}
 function playerDiscardOptions(seat,code){
   const hand=G.hands[0],opts=[];
   if(G.cfg.ron&&canWinFull([...hand,code],G.melds[0].length))opts.push({t:'hu',label:'胡'});
@@ -740,7 +752,7 @@ function playerDiscardOptions(seat,code){
     const n=hand.filter(x=>x===code).length;
     if(G.cfg.gang&&n>=3&&G.wall.length>0)opts.push({t:'gang',label:'杠'});
     if(G.cfg.peng&&n>=2)opts.push({t:'pong',label:'碰'});
-    if(G.cfg.chi&&seat===3){
+    if(canChiMore(0)&&seat===3){
       for(const cb of chiCombos(0,code))
         opts.push({t:'chi',tiles:cb,label:'吃 '+tileText(cb[0])+'·'+tileText(cb[1])});
     }
@@ -760,6 +772,7 @@ function applyClaim(seat,opt,code){
     G.melds[seat].push({type:'gang',tiles:[code,code,code,code],from});
     toast(SEATNAMES[seat]+' 杠！'); // 明杠不计分
   }else if(opt.t==='chi'){
+    if(!canChiMore(seat)){toast(SEATNAMES[seat]+' 已经吃过两次');return;}
     for(const x of opt.tiles)hand.splice(hand.indexOf(x),1);
     G.melds[seat].push({type:'chi',tiles:[...opt.tiles,code].sort((a,b)=>a-b),from});
     toast(SEATNAMES[seat]+' 吃！');
@@ -856,7 +869,7 @@ async function handleDiscard(seat,code){
   }
   // 4) 下家吃
   const nx=(seat+1)%4;
-  if(G.cfg.chi&&nx!==0&&code<27&&aiWantsChi(nx,code)){
+  if(canChiMore(nx)&&nx!==0&&code<27&&aiWantsChi(nx,code)){
     const cb=chiCombos(nx,code)[0];
     applyClaim(nx,{t:'chi',tiles:cb},code);renderAll();await sleep(aiMs()+100);
     return aiDiscardOnly(nx);
@@ -1254,7 +1267,7 @@ function showHelp(){
   · <b>杠上开花</b>：杠后补张即胡，<b>×2/×4/×8/×16</b>（连杠递增）；<b>杠爆</b>×4；<b>杠飘/飘杠</b>×8。<br>
   · <b>七对族</b>：清七对×4起，财神七对×2起；豪华再翻倍；可再乘爆头×2、财飘×2/×4/×8。<br>
   · <b>三摊承包</b>：吃/碰/杠同一家累计3次，该吃碰杠家胡牌时由被吃碰杠的那家一人付全部。<br>
-  · <b>吃碰杠</b>：只能吃上家的牌；碰杠任意玩家的非财神牌；杠后从牌墙尾部补牌。<b>杠本身不计分</b>，仅杠上开花等胡牌番种计分。<br>
+  · <b>吃碰杠</b>：只能吃上家，<b>每人最多吃 2 次</b>；碰不限次数。碰杠任意玩家的非财神牌；杠后从牌墙尾部补牌。<b>杠本身不计分</b>。<br>
   · <b>积分</b>：四人数组统一记账，开局默认各50分；只有胡牌写入流水，结算页可核对。<br>
   · <b>胡牌</b>：<b>只能自摸</b>（如需允许点炮可在「设置」中开启）。<br>
   · <b>当庄</b>：默认谁胡谁当庄（可改为庄胡连庄、闲胡下家坐庄）。流局庄家连庄。<br>

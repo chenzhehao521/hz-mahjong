@@ -241,7 +241,7 @@
       const n = G.hands[seat].filter(x => x === code).length;
       if (G.cfg.gang && n >= 3 && G.wall.length > 0) opts.push({ t: 'gang', label: '杠', cls: 'gang' });
       if (G.cfg.peng && n >= 2) opts.push({ t: 'pong', label: '碰', cls: 'peng' });
-      if (G.cfg.chi && discarder === (seat + 3) % 4) {
+      if (canChiMore(seat) && discarder === (seat + 3) % 4) {
         for (const cb of chiCombos(seat, code)) {
           opts.push({ t: 'chi', tiles: cb, label: '吃 ' + tileText(cb[0]) + '·' + tileText(cb[1]), cls: 'chi' });
         }
@@ -382,7 +382,7 @@
       }
     }
     const nx = (seat + 1) % 4;
-    if (G.cfg.chi && nx !== 0 && code < 27) {
+    if (canChiMore(nx) && nx !== 0 && code < 27) {
       if (isRemoteHuman(nx)) {
         const c = await remoteClaim(nx, code, seat);
         if (c.t === 'chi') {

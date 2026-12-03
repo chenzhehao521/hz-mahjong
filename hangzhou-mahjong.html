@@ -39,7 +39,13 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 #table::before{content:"";position:absolute;inset:12px;border:4px solid #000;pointer-events:none;box-shadow:inset 8px 8px 0 var(--pk-teal)}
 
 /* 中央桌标 */
-#centerMark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-2deg);width:140px;height:124px;border:4px solid #000;border-radius:0;background:#fff;box-shadow:8px 8px 0 var(--pk-red);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#centerMark{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-2deg);width:140px;height:124px;border:4px solid #000;border-radius:0;background:#fff;box-shadow:8px 8px 0 var(--pk-red);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#diceBox{position:absolute;left:50%;top:46%;transform:translate(-50%,78px);display:flex;gap:10px;z-index:5}
+.die{width:44px;height:44px;background:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;gap:2px}
+.die i{width:8px;height:8px;border-radius:50%;background:transparent;justify-self:center;align-self:center}
+.die i.on{background:#000}
+#diceBox.rolling .die{animation:dieShake .08s linear infinite}
+@keyframes dieShake{50%{transform:translate(2px,-2px) rotate(8deg)}}
 #centerMark .hz{font-size:34px;font-weight:900;color:var(--pk-ink);font-family:"STKaiti","KaiTi",serif}
 #centerMark .wall{font-size:12px;font-weight:700;color:var(--pk-ink);margin-top:4px}
 #centerMark .wall b{color:var(--pk-red);font-size:16px}
@@ -52,6 +58,8 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 #opp-1 .oppCard{transform:rotate(-2deg)}
 .opp.turn .oppCard{box-shadow:8px 8px 0 var(--pk-red);transform:translateY(-6px) rotate(2deg)}
 .opp .pname{display:flex;align-items:center;gap:8px;font-size:13px}
+.avatar{width:36px;height:36px;object-fit:cover;border:3px solid #000;background:#fff;flex:0 0 auto}
+#pinfo .avatar{width:48px;height:48px;display:block;margin-left:auto;margin-bottom:4px}
 .opp .pname .nm{color:var(--pk-ink);font-weight:900}
 .opp .pname .dz{font-size:10px;font-weight:900;background:var(--pk-red);color:#fff;padding:1px 7px;border:2px solid var(--pk-ink);display:none}
 .opp.dealer .dz{display:inline-block}
@@ -114,7 +122,7 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 
 /* ===== 牌河（各家出的牌） ===== */
 .river{position:absolute;z-index:4}
-.river .rlabel{display:inline-block;font-size:12px;font-weight:900;color:#000;background:#fff;border:2px solid #000;padding:2px 8px;margin-bottom:6px;letter-spacing:.04em;box-shadow:3px 3px 0 #000}
+.river .rlabel{display:none}
 .river .rtiles{display:flex;flex-wrap:wrap;gap:6px}
 .dt{position:relative;display:inline-flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;width:30px;height:40px;border-radius:0;border:2px solid #000;
   background:#fffdf6;box-shadow:2px 2px 0 #000;
@@ -122,16 +130,16 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 .dt.last{box-shadow:2px 2px 0 var(--pk-red)}
 .dt.joker{background:var(--pk-yellow)}
 @keyframes tileIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
-#river-2{left:50%;top:118px;transform:translateX(-50%);width:420px}
-#river-3{left:132px;top:50%;transform:translateY(-50%);width:300px}
-#river-1{right:132px;top:50%;transform:translateY(-50%);width:300px}
+#river-2{left:50%;top:34%;transform:translate(-50%,-50%);width:360px}
+#river-3{left:26%;top:50%;transform:translateY(-50%);width:220px}
+#river-1{right:26%;top:50%;transform:translateY(-50%);width:220px}
 #river-3 .rtiles,#river-1 .rtiles{flex-direction:row;flex-wrap:wrap;max-width:300px;max-height:none}
 #river-1 .rtiles{justify-content:flex-end}
 #river-3 .dt,#river-1 .dt{width:40px;height:28px;transform:none;margin:0;overflow:hidden}
 #river-3 .dt .face,#river-1 .dt .face{inset:auto;width:22px;height:34px;left:50%;top:50%}
 #river-3 .dt .face{transform:translate(-50%,-50%) rotate(90deg)}
 #river-1 .dt .face{transform:translate(-50%,-50%) rotate(-90deg)}
-#river-0{left:50%;bottom:8px;transform:translateX(-50%);width:520px}
+#river-0{left:50%;bottom:18%;transform:translateX(-50%);width:420px}
 #river-0 .rlabel{text-align:center}
 
 /* 牌面字符配色 */
@@ -178,8 +186,9 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 .abtn.pass{background:#fff}
 
 /* 提示 */
-#toast{position:absolute;left:50%;top:64px;transform:translateX(-50%) rotate(-2deg);background:#fff;color:#000;font-size:16px;font-weight:900;padding:10px 22px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;white-space:nowrap;border:4px solid #000;border-radius:0;box-shadow:6px 6px 0 var(--pk-red)}
+#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-2deg);background:#fff;color:#000;font-size:18px;font-weight:900;padding:12px 26px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;white-space:nowrap;border:4px solid #000;border-radius:0;box-shadow:6px 6px 0 var(--pk-red)}
 #toast.show{opacity:1}
+#toast.big{font-size:40px;padding:18px 36px;background:var(--pk-yellow);letter-spacing:.08em;box-shadow:10px 10px 0 var(--pk-red)}
 
 /* 弹层 */
 .overlay{position:fixed;inset:0;background:rgba(17,17,17,.55);display:flex;align-items:center;justify-content:center;z-index:50}
@@ -238,9 +247,10 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
   <div id="table">
     <div id="careerBoard"><div class="ctitle">累计净胜</div><div id="careerRows"></div></div>
     <div id="centerMark"><div class="hz">杭</div><div class="wall">余牌 <b id="wallCnt">0</b></div></div>
-    <div class="opp facedown" id="opp-2"><div class="oppCard"><div class="pname"><span class="nm"></span><span class="dz">庄</span><span class="sc"></span></div><div class="backs"></div><div class="omelds"></div></div></div>
-    <div class="opp" id="opp-3"><div class="oppCard"><div class="pname"><span class="nm"></span><span class="dz">庄</span><span class="sc"></span></div><div class="backs"></div><div class="omelds"></div></div></div>
-    <div class="opp" id="opp-1"><div class="oppCard"><div class="pname"><span class="nm"></span><span class="dz">庄</span><span class="sc"></span></div><div class="backs"></div><div class="omelds"></div></div></div>
+    <div id="diceBox" aria-hidden="true"><div class="die" id="dieA"></div><div class="die" id="dieB"></div></div>
+    <div class="opp facedown" id="opp-2"><div class="oppCard"><div class="pname"><img class="avatar" alt="" src="avatars/2.jpg"><span class="nm"></span><span class="dz">庄</span><span class="sc"></span></div><div class="backs"></div><div class="omelds"></div></div></div>
+    <div class="opp" id="opp-3"><div class="oppCard"><div class="pname"><img class="avatar" alt="" src="avatars/3.jpg"><span class="nm"></span><span class="dz">庄</span><span class="sc"></span></div><div class="backs"></div><div class="omelds"></div></div></div>
+    <div class="opp" id="opp-1"><div class="oppCard"><div class="pname"><img class="avatar" alt="" src="avatars/1.jpg"><span class="nm"></span><span class="dz">庄</span><span class="sc"></span></div><div class="backs"></div><div class="omelds"></div></div></div>
     <div class="river" id="river-2"><div class="rlabel"></div><div class="rtiles"></div></div>
     <div class="river" id="river-3"><div class="rlabel"></div><div class="rtiles"></div></div>
     <div class="river" id="river-1"><div class="rlabel"></div><div class="rtiles"></div></div>
@@ -253,7 +263,7 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
     <div id="actions"></div>
     <div id="melds0"></div>
     <div id="handwrap"><div id="hand"></div></div>
-    <div id="pinfo"><div class="nm">你</div><div class="sc"></div><div class="hint"></div><div class="ting"></div></div>
+    <div id="pinfo"><img class="avatar" alt="" src="avatars/0.jpg"><div class="nm">你</div><div class="sc"></div><div class="hint"></div><div class="ting"></div></div>
   </div>
 </div>
 
@@ -347,6 +357,7 @@ const DEFAULT_CFG={
   tiles:136,base:1,mult:8,startScore:50,liuju:20,
   ron:false,piao:true,baotou:true,gangChain:true,qi:true,contract:true,
   chi:true,peng:true,gang:true,
+  aiStyle:['bold','careful','std'],
   lianzhuang:true,      // 连庄翻倍：仅庄家赢时闲家翻倍付，庄家输不翻倍
   lzMax:4,              // 连庄翻倍上限指数（×2^n，n≤lzMax）
   dealerKeep:true,      // true=谁胡谁当庄；false=庄胡连庄、闲胡则下家坐庄
@@ -535,14 +546,28 @@ function handPoints(hand){
   if(pairs>0||j>0)pts+=1.5;
   return pts;
 }
+function aiKey(seat){
+  const arr=G.cfg.aiStyle||['std','std','std'];
+  return (seat>=1&&seat<=3)?(arr[seat-1]||'std'):'std';
+}
+function aiMood(seat){
+  if(seat===0)return '';
+  if(window.NET&&NET.active&&NET.humanSeats&&NET.humanSeats.has(seat))return '';
+  return {bold:'大胆',careful:'谨慎',std:'稳健'}[aiKey(seat)]||'';
+}
 function aiChooseDiscard(seat){
   const hand=G.hands[seat].slice();
+  const key=aiKey(seat);
+  const jokers=hand.filter(c=>c===JOKER).length;
+  if(key==='bold'&&jokers>0&&!G.piao&&handPoints(hand.filter(c=>c!==JOKER))>=16&&Math.random()<0.4)return JOKER;
   const uniq=[...new Set(hand)].filter(c=>c!==JOKER);
-  if(uniq.length===0)return hand[0]; // 只剩财神（极端情况）
+  if(uniq.length===0)return hand[0];
   let best=uniq[0],bp=-1;
   for(const c of uniq){
     const h=hand.slice();h.splice(h.indexOf(c),1);
-    const p=handPoints(h);
+    let p=handPoints(h);
+    if(key==='careful')p+=G.discards.reduce((n,d)=>n+d.filter(x=>x===c).length,0)*1.4;
+    if(key==='bold'&&hand.filter(x=>x===c).length>=2)p-=5;
     if(p>bp){bp=p;best=c;}
   }
   return best;
@@ -566,7 +591,17 @@ function aiWantsChi(seat,code){
   const [a,b]=combos[0];
   const h=hand.slice();
   h.splice(h.indexOf(a),1);h.splice(h.indexOf(b),1);
-  return handPoints(h)+8>before;
+  const bonus=aiKey(seat)==='bold'?14:aiKey(seat)==='careful'?2:8;
+  return handPoints(h)+bonus>before;
+}
+function aiWantsPeng(seat,code){
+  const key=aiKey(seat);
+  if(key==='bold')return true;
+  const hand=G.hands[seat];
+  const before=handPoints(hand);
+  const h=hand.slice();
+  h.splice(h.indexOf(code),1);h.splice(h.indexOf(code),1);
+  return key==='careful'?handPoints(h)+5>=before:handPoints(h)+2>=before;
 }
 
 /* ================= 流程 ================= */
@@ -620,7 +655,8 @@ async function startRound(){
   for(let s=0;s<4;s++)G.hands[s].sort((a,b)=>a-b);
   setPhase('busy');renderAll();
   toast('第 '+G.round+' 局开始 · '+(G.cfg.tiles===108?'108张 · 无财神':'财神：白板'));
-  await sleep(900);
+  await rollDice();
+  await sleep(400);
   beginTurn(G.dealer);
 }
 function setPhase(p){G.phase=p;}
@@ -684,8 +720,11 @@ async function playerDiscardLoop(){
 /* ---- AI 回合 ---- */
 async function aiTurn(seat){
   while(true){
-    if(canWinFull(G.hands[seat],G.melds[seat].length))
-      return endRound({winner:seat,self:true,tile:G.lastDrawn});
+    if(canWinFull(G.hands[seat],G.melds[seat].length)){
+      const jokers=G.hands[seat].filter(t=>t===JOKER).length;
+      const chase=aiKey(seat)==='bold'&&jokers>0&&!isBaotou(G.hands[seat],G.lastDrawn,G.melds[seat].length)&&Math.random()<0.55;
+      if(!chase)return endRound({winner:seat,self:true,tile:G.lastDrawn});
+    }
     let ganged=false;
     if(G.cfg.gang&&(!G.piao||G.piao.seat===seat)){ // 财飘状态仅飘家本人可自行暗杠/补杠（飘杠）
       const ag=findAngang(seat),bg=findBugang(seat);
@@ -766,16 +805,16 @@ function applyClaim(seat,opt,code){
   if(opt.t==='pong'){
     hand.splice(hand.indexOf(code),1);hand.splice(hand.indexOf(code),1);
     G.melds[seat].push({type:'pong',tiles:[code,code,code],from});
-    toast(SEATNAMES[seat]+' 碰！');
+    toast(SEATNAMES[seat]+' 碰！',true);
   }else if(opt.t==='gang'){
     hand.splice(hand.indexOf(code),1);hand.splice(hand.indexOf(code),1);hand.splice(hand.indexOf(code),1);
     G.melds[seat].push({type:'gang',tiles:[code,code,code,code],from});
-    toast(SEATNAMES[seat]+' 杠！'); // 明杠不计分
+    toast(SEATNAMES[seat]+' 杠！',true);
   }else if(opt.t==='chi'){
     if(!canChiMore(seat)){toast(SEATNAMES[seat]+' 已经吃过两次');return;}
     for(const x of opt.tiles)hand.splice(hand.indexOf(x),1);
     G.melds[seat].push({type:'chi',tiles:[...opt.tiles,code].sort((a,b)=>a-b),from});
-    toast(SEATNAMES[seat]+' 吃！');
+    toast(SEATNAMES[seat]+' 吃！',true);
   }
   if(G.cfg.contract&&opt.t!=='pass'&&from!==seat){
     G.callsFrom[seat][from]++;
@@ -861,7 +900,7 @@ async function handleDiscard(seat,code){
         G.lastAction={type:'gang',seat:s};renderAll();await sleep(400);
         return aiTurn(s);
       }
-      if(G.cfg.peng&&cnt>=2){
+      if(G.cfg.peng&&cnt>=2&&aiWantsPeng(s,code)){
         applyClaim(s,{t:'pong'},code);renderAll();await sleep(aiMs()+150);
         return aiDiscardOnly(s);
       }
@@ -1095,7 +1134,7 @@ function renderAll(){
     const el=document.getElementById('opp-'+s);
     el.classList.toggle('turn',G.phase==='busy'&&G.turn===s);
     el.classList.toggle('dealer',G.dealer===s);
-    el.querySelector('.nm').textContent=SEATNAMES[s];
+    el.querySelector('.nm').textContent=SEATNAMES[s]+(aiMood(s)?' · '+aiMood(s):'');
     el.querySelector('.sc').textContent=G.scores[s]+' 分';
     el.querySelector('.backs').innerHTML=
       Array(G.hands[s].length).fill('<div class="backtile"></div>').join('');
@@ -1107,7 +1146,6 @@ function renderAll(){
   // 四家牌河
   for(let s=0;s<4;s++){
     const row=document.getElementById('river-'+s);
-    row.querySelector('.rlabel').textContent=SEATNAMES[s]+' 出牌';
     row.querySelector('.rtiles').innerHTML=G.discards[s].map((c,i)=>{
       const last=G.lastDiscard&&G.lastDiscard.seat===s&&i===G.discards[s].length-1;
       return `<span class="dt ${last?'last':''} ${c===JOKER?'joker':''}">${tileFace(c)}</span>`;
@@ -1183,11 +1221,26 @@ function renderActions(opts){
   });
 }
 let _toastTimer=null;
-function toast(msg){
+function toast(msg,big){
   const el=document.getElementById('toast');
-  el.textContent=msg;el.classList.add('show');
+  el.textContent=msg;
+  el.classList.toggle('big',!!big);
+  el.classList.add('show');
   clearTimeout(_toastTimer);
-  _toastTimer=setTimeout(()=>el.classList.remove('show'),1500);
+  _toastTimer=setTimeout(()=>el.classList.remove('show'),big?1800:1200);
+}
+const DIE_PIPS=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+function paintDie(id,n){
+  const on=DIE_PIPS[n-1];
+  document.getElementById(id).innerHTML=Array.from({length:9},(_,i)=>`<i class="${on.includes(i)?'on':''}"></i>`).join('');
+}
+async function rollDice(){
+  const box=document.getElementById('diceBox');
+  const a=1+rnd(6),b=1+rnd(6);
+  box.classList.add('rolling');
+  for(let i=0;i<10;i++){paintDie('dieA',1+rnd(6));paintDie('dieB',1+rnd(6));await sleep(70);}
+  box.classList.remove('rolling');
+  paintDie('dieA',a);paintDie('dieB',b);
 }
 /* ===== 设置（管理员） ===== */
 function showSettings(){
@@ -1204,6 +1257,10 @@ function showSettings(){
   <div class="setrow"><label>流局余牌</label>${sel('liuju',[[0,'摸完为止'],[14,'剩14张'],[20,'剩20张'],[30,'剩30张']],c.liuju)}</div>
   <div class="setrow"><label>负分破产提示</label>${onoff('bankrupt',c.bankrupt,'开','关')}</div>
   <div class="setrow"><label>AI 手速</label>${sel('aiSpeed',[['slow','慢'],['std','标准'],['fast','快'],['turbo','疾速']],c.aiSpeed)}</div>
+  <div class="setsec">AI 性格</div>
+  <div class="setrow"><label>右家</label>${sel('ai1',[['bold','大胆 · 做大牌、搏爆头财飘'],['careful','谨慎 · 算牌，能胡就胡'],['std','稳健']],(c.aiStyle||['std','std','std'])[0])}</div>
+  <div class="setrow"><label>对家</label>${sel('ai2',[['bold','大胆 · 做大牌、搏爆头财飘'],['careful','谨慎 · 算牌，能胡就胡'],['std','稳健']],(c.aiStyle||['std','std','std'])[1])}</div>
+  <div class="setrow"><label>左家</label>${sel('ai3',[['bold','大胆 · 做大牌、搏爆头财飘'],['careful','谨慎 · 算牌，能胡就胡'],['std','稳健']],(c.aiStyle||['std','std','std'])[2])}</div>
 
   <div class="setsec">坐庄 · 连庄</div>
   <div class="setrow"><label>坐庄规则</label>${sel('dealerKeep',[[1,'谁胡谁当庄'],[0,'庄胡连庄 / 闲胡下家坐庄']],c.dealerKeep?1:0)}</div>
@@ -1249,6 +1306,7 @@ function saveSettings(restart){
   G.cfg.gangFan=n('gangFan');G.cfg.gangBaoFan=n('gangBaoFan');G.cfg.gangPiaoFan=n('gangPiaoFan');
   G.cfg.qiQing=n('qiQing');G.cfg.qiCai=n('qiCai');
   G.cfg.aiSpeed=v('aiSpeed');
+  G.cfg.aiStyle=[v('ai1'),v('ai2'),v('ai3')];
   try{localStorage.setItem('mj_cfg4',JSON.stringify(G.cfg));}catch(e){}
   document.getElementById('modalOverlay').style.display='none';
   toast('设置已保存'+(restart?' · 重开新局':''));

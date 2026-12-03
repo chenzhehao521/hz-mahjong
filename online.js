@@ -376,7 +376,7 @@
         G.lastAction = { type: 'gang', seat: s }; renderAll(); await sleep(400);
         return aiTurn(s);
       }
-      if (G.cfg.peng && cnt >= 2) {
+      if (G.cfg.peng && cnt >= 2 && aiWantsPeng(s, code)) {
         applyClaim(s, { t: 'pong' }, code); renderAll(); await sleep(aiMs() + 150);
         return aiDiscardOnly(s);
       }

@@ -1,0 +1,15 @@
+{
+  "description": "杭州麻将微信小程序",
+  "packOptions": { "ignore": [], "include": [] },
+  "setting": {
+    "bundle": false,
+    "urlCheck": true,
+    "es6": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "hz-mahjong",
+  "condition": {}
+}

@@ -1,0 +1,11 @@
+{
+  "pages": ["pages/game/game"],
+  "window": {
+    "navigationBarTitleText": "杭州麻将",
+    "navigationBarBackgroundColor": "#ffe66d",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#95e1d3"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

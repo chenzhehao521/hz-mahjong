@@ -1,0 +1,4 @@
+{
+  "desc": "杭州麻将",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

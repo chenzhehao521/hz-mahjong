@@ -4,7 +4,8 @@
     "navigationBarTitleText": "杭州麻将",
     "navigationBarBackgroundColor": "#ffe66d",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#95e1d3"
+    "backgroundColor": "#95e1d3",
+    "pageOrientation": "landscape"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"

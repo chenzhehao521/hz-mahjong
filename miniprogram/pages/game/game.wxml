@@ -1,1 +1,103 @@
-<web-view src="{{src}}"></web-view>
+<template name="face">
+  <view class="ptile {{drawn ? 'drawn' : ''}} {{small ? 'sm' : ''}} {{kind==='joker' ? 'joker' : ''}}">
+    <view class="face fwan" wx:if="{{kind==='wan'}}"><text class="wnum">{{num}}</text><text class="wch">萬</text></view>
+    <view class="face" wx:elif="{{dots.length}}">
+      <view wx:for="{{dots}}" wx:for-item="d" wx:key="i" class="dot {{d.k}}" style="left:{{d.x}}%;top:{{d.y}}%;width:{{d.w}}%;height:{{d.w}}%"></view>
+    </view>
+    <view class="face fbird" wx:elif="{{bird}}">
+      <view class="bw tail" style="left:24%;top:34%;transform:translate(-50%,-50%) rotate(-38deg)"></view>
+      <view class="bw tail" style="left:28%;top:48%;transform:translate(-50%,-50%) rotate(-16deg)"></view>
+      <view class="bw tail" style="left:34%;top:60%;transform:translate(-50%,-50%) rotate(4deg)"></view>
+      <view class="bw body"></view><view class="bw wing"></view><view class="bw head"></view><view class="bw eye"></view><view class="bw beak"></view>
+    </view>
+    <view class="face" wx:elif="{{sticks.length}}">
+      <view wx:for="{{sticks}}" wx:for-item="s" wx:key="i" class="stk {{s.k}}" style="left:{{s.x}}%;top:{{s.y}}%;height:{{s.h}}%;transform:translate(-50%,-50%) rotate({{s.rot}}deg)"></view>
+    </view>
+    <view class="face" wx:elif="{{kind==='joker'}}"><view class="fbai"><text class="cai">财</text></view></view>
+    <view class="face fzi" wx:else><text class="zch {{zcls}}">{{zi || text}}</text></view>
+  </view>
+</template>
+
+<view class="page">
+  <view class="felt">
+    <view class="wall top">
+      <view class="back" wx:for="{{seats[1].backs}}" wx:key="*this"></view>
+    </view>
+    <view class="wall left">
+      <view class="back tall" wx:for="{{seats[2].backs}}" wx:key="*this"></view>
+    </view>
+    <view class="wall right">
+      <view class="back tall" wx:for="{{seats[0].backs}}" wx:key="*this"></view>
+    </view>
+
+    <view class="p top">
+      <image class="av" src="/images/2.jpg" mode="aspectFill"></image>
+      <view>
+        <text class="nm">{{seats[1].name}}</text>
+        <text class="sc">{{seats[1].score}}</text>
+      </view>
+    </view>
+    <view class="p left">
+      <image class="av" src="/images/3.jpg" mode="aspectFill"></image>
+      <text class="nm">{{seats[2].name}}</text>
+      <text class="sc">{{seats[2].score}}</text>
+    </view>
+    <view class="p right">
+      <image class="av" src="/images/1.jpg" mode="aspectFill"></image>
+      <text class="nm">{{seats[0].name}}</text>
+      <text class="sc">{{seats[0].score}}</text>
+    </view>
+
+    <view class="info">
+      <text class="room">{{names[dealer] || '杭州麻将'}}</text>
+      <text class="sub">余 {{wall}} · 骰 {{dice[0]}}+{{dice[1]}}</text>
+    </view>
+    <text class="wait">{{log || (myTurn ? '轮到你出牌' : '等待出牌')}}</text>
+
+    <view class="river top">
+      <template is="face" data="{{...item, small:true}}" wx:for="{{seats[1].discards}}" wx:key="index"></template>
+    </view>
+    <view class="river left">
+      <template is="face" data="{{...item, small:true}}" wx:for="{{seats[2].discards}}" wx:key="index"></template>
+    </view>
+    <view class="river right">
+      <template is="face" data="{{...item, small:true}}" wx:for="{{seats[0].discards}}" wx:key="index"></template>
+    </view>
+    <view class="river bottom">
+      <template is="face" data="{{...item, small:true}}" wx:for="{{myDiscards}}" wx:key="index"></template>
+    </view>
+  </view>
+
+  <view class="actions" wx:if="{{actions.length}}">
+    <view class="act {{item.t}}" wx:for="{{actions}}" wx:key="label" data-i="{{index}}" bindtap="onAct">{{item.label}}</view>
+  </view>
+
+  <view class="handbar">
+    <view class="me">
+      <image class="av" src="/images/0.jpg" mode="aspectFill"></image>
+      <text>{{scores[0]}}</text>
+    </view>
+    <scroll-view scroll-x class="hand" enhanced show-scrollbar="{{false}}">
+      <view class="slot" wx:for="{{hand}}" wx:key="index" data-code="{{item.code}}" bindtap="onTile">
+        <template is="face" data="{{...item}}"></template>
+      </view>
+      <view class="slot gap" wx:if="{{drawn}}" data-code="{{drawn.code}}" bindtap="onTile">
+        <template is="face" data="{{...drawn, drawn:true}}"></template>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="mask" wx:if="{{phase==='home' || phase==='over'}}">
+    <view class="panel">
+      <view class="h">{{phase==='over' ? result.title : '杭州麻将'}}</view>
+      <view wx:if="{{phase==='over'}}">
+        <view wx:for="{{result.lines}}" wx:key="*this">{{item}}</view>
+        <view class="pay">{{result.pay}}</view>
+      </view>
+      <view wx:else class="subtip">三人电脑陪打，也可以开云房间</view>
+      <button class="go" bindtap="onStart">{{phase==='over' ? '下一局' : '开始'}}</button>
+      <button class="cloud" bindtap="onCloud">微信云房间</button>
+      <view class="subtip">{{cloudTip}}</view>
+    </view>
+  </view>
+</view>

@@ -133,8 +133,8 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
 .dt.joker{background:var(--pk-yellow)}
 @keyframes tileIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 #river-2{left:50%;top:168px;transform:translateX(-50%);width:360px}
-#river-3{left:20%;top:50%;transform:translateY(-50%);width:96px}
-#river-1{right:20%;top:50%;transform:translateY(-50%);width:96px}
+#river-3{left:30%;top:50%;transform:translateY(-50%);width:96px}
+#river-1{right:30%;top:50%;transform:translateY(-50%);width:96px}
 #river-3 .rtiles,#river-1 .rtiles{flex-direction:column;flex-wrap:wrap;align-content:flex-start;max-height:220px;max-width:96px}
 #river-1 .rtiles{align-content:flex-end}
 #river-3 .dt,#river-1 .dt{width:40px;height:28px;transform:none;margin:0;overflow:hidden}
@@ -256,8 +256,8 @@ body{font-family:Inter,"Microsoft YaHei","PingFang SC",sans-serif;background:var
   .avatar{width:22px;height:22px;border-width:2px}
   #river-2{top:18%;width:46vw}
   #river-0{bottom:6%;width:70vw}
-  #river-3{left:16%;width:54px}
-  #river-1{right:16%;width:54px}
+  #river-3{left:24%;width:54px}
+  #river-1{right:24%;width:54px}
   #river-3 .dt,#river-1 .dt{width:22px;height:16px}
   .dt{width:18px;height:24px}
   #bottom{height:132px;padding:0 6px;gap:6px}
@@ -405,6 +405,7 @@ const G={
   phase:'idle',drawCount:0,lastDrawn:-1,lastAction:null,lastDiscard:null,
   piao:null,gangChain:null,callsFrom:[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],contract:null,
   hadGang:[false,false,false,false],lianzhuang:0,nextDealer:null,
+  roundStyle:['std','std','std'],moodBias:[0,0,0],namesReady:false,
   cfg:null
 };
 /* ===== 规则配置（管理员设置，localStorage 持久化） ===== */
@@ -602,36 +603,75 @@ function handPoints(hand){
   if(pairs>0||j>0)pts+=1.5;
   return pts;
 }
+const AI_MOOD_LABEL={
+  bold:'大胆',careful:'谨慎',std:'稳健',
+  reckless:'搏命',greedy:'贪胡',tight:'防守',gambler:'赌徒'
+};
 function aiKey(seat){
   const rolled=G.roundStyle;
   if(rolled&&seat>=1&&seat<=3&&rolled[seat-1])return rolled[seat-1];
   const arr=G.cfg.aiStyle||['std','std','std'];
   return (seat>=1&&seat<=3)?(arr[seat-1]||'std'):'std';
 }
-function rollCast(){
-  const styles=['bold','careful','std'];
-  G.roundStyle=['std','std','std'];
+/** 仅重开/开局换名字；一小局结束不换名，方便总结计分对得上 */
+function rollNames(){
   const pool=FUNNY_NAMES.slice();
   for(let i=pool.length-1;i>0;i--){const j=rnd(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
   let n=0;
   const net=window.NET;
+  G.moodBias=[0,0,0];
   for(let s=1;s<=3;s++){
     const human=net&&net.active&&net.humanSeats&&net.humanSeats.has(s);
-    if(human){SEATNAMES[s]=net.room&&net.room.players?((net.room.players.find(p=>p.seat===s)||{}).name||BASE_NAMES[s]):BASE_NAMES[s];continue;}
+    if(human){
+      SEATNAMES[s]=net.room&&net.room.players?((net.room.players.find(p=>p.seat===s)||{}).name||BASE_NAMES[s]):BASE_NAMES[s];
+      G.moodBias[s-1]=0;
+      continue;
+    }
     if(G.cfg.randomCast!==false){
       SEATNAMES[s]=pool[n++];
-      G.roundStyle[s-1]=styles[rnd(3)];
+      G.moodBias[s-1]=rnd(2); // 0=落后偏大胆，1=落后偏谨慎
     }else{
       SEATNAMES[s]=BASE_NAMES[s];
-      G.roundStyle[s-1]=(G.cfg.aiStyle||['std','std','std'])[s-1]||'std';
+      G.moodBias[s-1]=0;
     }
   }
+  G.namesReady=true;
 }
+/** 每小局按当前积分刷新性格：分少爱以小博大或更谨慎，分多偏防守/贪胡 */
+function updateMoods(){
+  const st=Math.max(1,G.cfg.startScore|0);
+  const net=window.NET;
+  const base=G.cfg.aiStyle||['std','std','std'];
+  if(!G.roundStyle)G.roundStyle=['std','std','std'];
+  if(!G.moodBias)G.moodBias=[0,0,0];
+  for(let s=1;s<=3;s++){
+    const human=net&&net.active&&net.humanSeats&&net.humanSeats.has(s);
+    if(human){G.roundStyle[s-1]='std';continue;}
+    const gap=(G.scores[s]-st)/st;
+    const flip=G.moodBias[s-1]|0;
+    let mood;
+    if(gap<=-0.55)mood=flip?'tight':'reckless';
+    else if(gap<=-0.25)mood=flip?'careful':'bold';
+    else if(gap<=-0.08)mood=flip?'std':'bold';
+    else if(gap>=0.55)mood=flip?'greedy':'tight';
+    else if(gap>=0.25)mood=flip?'careful':'tight';
+    else if(gap>=0.08)mood='std';
+    else{
+      // 接近起始分：随机名用偏置；固定模式用设置里的初始性格
+      if(G.cfg.randomCast===false)mood=base[s-1]||'std';
+      else mood=['std','gambler','greedy'][s-1]||'std';
+    }
+    G.roundStyle[s-1]=mood;
+  }
+}
+function rollCast(){rollNames();updateMoods();} // 兼容旧调用
 function aiMood(seat){
   if(seat===0)return '';
   if(window.NET&&NET.active&&NET.humanSeats&&NET.humanSeats.has(seat))return '';
-  return {bold:'大胆',careful:'谨慎',std:'稳健'}[aiKey(seat)]||'';
+  return AI_MOOD_LABEL[aiKey(seat)]||'';
 }
+function aiAggro(key){return key==='bold'||key==='reckless'||key==='gambler';}
+function aiDefend(key){return key==='careful'||key==='tight';}
 function waitsBaotou(hand,melds){
   for(let c=0;c<34;c++){
     if(hand.filter(x=>x===c).length>=4)continue;
@@ -662,21 +702,28 @@ function boldBreakPair(seat){
 function aiChooseDiscard(seat){
   const hand=G.hands[seat].slice();
   const key=aiKey(seat);
-  if(key==='bold'){
+  const tryBold=aiAggro(key)||key==='greedy'||(key==='reckless');
+  if(tryBold){
     const piao=boldPiaoDiscard(seat);
     if(piao!==null)return piao;
-    if(canWinFull(hand,G.melds[seat].length)){
-      const br=boldBreakPair(seat);
-      if(br!==null)return br;
+    if(key!=='gambler'||rnd(2)){
+      if(canWinFull(hand,G.melds[seat].length)){
+        const br=boldBreakPair(seat);
+        if(br!==null&&(key==='bold'||key==='reckless'||key==='greedy'||(key==='gambler'&&rnd(2))))return br;
+      }
     }
   }
   const uniq=[...new Set(hand)].filter(c=>c!==JOKER);
   if(uniq.length===0)return hand[0];
-  let best=uniq[0],bp=-1;
+  const dangerMul=key==='tight'?2.4:key==='careful'?1.4:key==='reckless'?0.25:key==='gambler'?0.55:key==='bold'?0.7:1;
+  let best=uniq[0],bp=-1e9;
   for(const c of uniq){
     const h=hand.slice();h.splice(h.indexOf(c),1);
     let p=handPoints(h);
-    if(key==='careful')p+=G.discards.reduce((n,d)=>n+d.filter(x=>x===c).length,0)*1.4;
+    const seen=G.discards.reduce((n,d)=>n+d.filter(x=>x===c).length,0);
+    p+=seen*dangerMul;
+    if(key==='greedy')p+=hand.filter(x=>x===c).length>=2?-0.8:0.4; // 贪胡：少拆对，多留搭子感
+    if(key==='gambler'&&rnd(5)===0)p+=rnd(6)-2; // 赌徒偶发乱打
     if(p>bp){bp=p;best=c;}
   }
   return best;
@@ -695,22 +742,28 @@ function chiCombos(seat,code){
 function aiWantsChi(seat,code){
   const combos=chiCombos(seat,code);
   if(!combos.length)return false;
+  const key=aiKey(seat);
+  if(key==='tight'&&rnd(3))return false; // 防守少吃
   const hand=G.hands[seat];
   const before=handPoints(hand);
   const [a,b]=combos[0];
   const h=hand.slice();
   h.splice(h.indexOf(a),1);h.splice(h.indexOf(b),1);
-  const bonus=aiKey(seat)==='bold'?14:aiKey(seat)==='careful'?2:8;
+  const bonus=key==='reckless'?18:key==='bold'||key==='gambler'?14:key==='greedy'?11:key==='careful'||key==='tight'?2:8;
   return handPoints(h)+bonus>before;
 }
 function aiWantsPeng(seat,code){
   const key=aiKey(seat);
-  if(key==='bold')return true;
+  if(key==='bold'||key==='reckless')return true;
+  if(key==='gambler')return rnd(3)!==0;
   const hand=G.hands[seat];
   const before=handPoints(hand);
   const h=hand.slice();
   h.splice(h.indexOf(code),1);h.splice(h.indexOf(code),1);
-  return key==='careful'?handPoints(h)+5>=before:handPoints(h)+2>=before;
+  if(key==='tight')return handPoints(h)+8>=before;
+  if(key==='careful')return handPoints(h)+5>=before;
+  if(key==='greedy')return handPoints(h)+1>=before;
+  return handPoints(h)+2>=before;
 }
 
 /* ================= 流程 ================= */
@@ -721,14 +774,15 @@ function shuffleWall(){
   for(let i=w.length-1;i>0;i--){const j=rnd(i+1);[w[i],w[j]]=[w[j],w[i]];}
   return w;
 }
-function startGame(){document.getElementById('startOverlay').style.display='none';startRound();}
+function startGame(){document.getElementById('startOverlay').style.display='none';rollNames();startRound();}
 function restartAll(){
-  // 重开：清空累计净胜，从本副重新开始
+  // 重开：清空累计净胜，从本副重新开始；名字也在这时重抽
   G.round=1;G.matchNo=1;G.dealer=0;G.needOpenDealer=true;G.lianzhuang=0;G.nextDealer=null;
   G.careerNet=[0,0,0,0];
   resetScores();
   document.getElementById('modalOverlay').style.display='none';
   toast('已重开 · 累计净胜清零');
+  rollNames();
   startRound();
 }
 /** 破产后继续：本副净胜累加进 careerNet，四人强制重回起始分开下一副 */
@@ -760,7 +814,8 @@ async function startRound(){
   G.piao=null;G.gangChain=null;G.contract=null;
   G.hadGang=[false,false,false,false];
   G.callsFrom=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
-  rollCast();
+  if(!G.namesReady)rollNames();
+  updateMoods();
   setPhase('busy');renderAll();
   const dice=await rollDice();
   const dun=dice.a+dice.b;
@@ -842,8 +897,12 @@ async function aiTurn(seat){
   while(true){
     if(canWinFull(G.hands[seat],G.melds[seat].length)){
       const already=isBaotou(G.hands[seat],G.lastDrawn,G.melds[seat].length);
-      const chase=aiKey(seat)==='bold'&&!already&&(boldPiaoDiscard(seat)!==null||boldBreakPair(seat)!==null);
-      if(!chase)return endRound({winner:seat,self:true,tile:G.lastDrawn});
+      const key=aiKey(seat);
+      const canChase=boldPiaoDiscard(seat)!==null||boldBreakPair(seat)!==null;
+      const chase=!already&&canChase&&(key==='bold'||key==='reckless'||key==='greedy'||(key==='gambler'&&rnd(2)));
+      // 搏命/贪胡：偶尔有牌也不胡，硬追大牌
+      const skipHu=already?false:((key==='reckless'&&rnd(4)===0)||(key==='greedy'&&canChase&&rnd(3)===0));
+      if(!chase&&!skipHu)return endRound({winner:seat,self:true,tile:G.lastDrawn});
     }
     let ganged=false;
     if(G.cfg.gang&&(!G.piao||G.piao.seat===seat)){ // 财飘状态仅飘家本人可自行暗杠/补杠（飘杠）
@@ -1379,10 +1438,11 @@ function showSettings(){
   <div class="setrow"><label>负分破产提示</label>${onoff('bankrupt',c.bankrupt,'开','关')}</div>
   <div class="setrow"><label>AI 手速</label>${sel('aiSpeed',[['slow','慢'],['std','标准'],['fast','快'],['turbo','疾速']],c.aiSpeed)}</div>
   <div class="setsec">AI 性格</div>
-  <div class="setrow"><label>名字和性格</label>${sel('randomCast',[[1,'每局随机搞笑名 + 性格'],[0,'固定小北/阿南/西西，用下面的性格']],c.randomCast===false?0:1)}</div>
-  <div class="setrow"><label>右家</label>${sel('ai1',[['bold','大胆 · 能飘爆头才飘，可拆对子'],['careful','谨慎 · 算牌，能胡就胡'],['std','稳健']],(c.aiStyle||['std','std','std'])[0])}</div>
-  <div class="setrow"><label>对家</label>${sel('ai2',[['bold','大胆 · 能飘爆头才飘，可拆对子'],['careful','谨慎 · 算牌，能胡就胡'],['std','稳健']],(c.aiStyle||['std','std','std'])[1])}</div>
-  <div class="setrow"><label>左家</label>${sel('ai3',[['bold','大胆 · 能飘爆头才飘，可拆对子'],['careful','谨慎 · 算牌，能胡就胡'],['std','稳健']],(c.aiStyle||['std','std','std'])[2])}</div>
+  <div class="setrow"><label>名字</label>${sel('randomCast',[[1,'重开时随机搞笑名（一小局不换名）'],[0,'固定小北/阿南/西西']],c.randomCast===false?0:1)}</div>
+  <div class="setrow"><label>右家初始</label>${sel('ai1',[['std','稳健'],['bold','大胆'],['careful','谨慎'],['reckless','搏命'],['greedy','贪胡'],['tight','防守'],['gambler','赌徒']],(c.aiStyle||['std','std','std'])[0])}</div>
+  <div class="setrow"><label>对家初始</label>${sel('ai2',[['std','稳健'],['bold','大胆'],['careful','谨慎'],['reckless','搏命'],['greedy','贪胡'],['tight','防守'],['gambler','赌徒']],(c.aiStyle||['std','std','std'])[1])}</div>
+  <div class="setrow"><label>左家初始</label>${sel('ai3',[['std','稳健'],['bold','大胆'],['careful','谨慎'],['reckless','搏命'],['greedy','贪胡'],['tight','防守'],['gambler','赌徒']],(c.aiStyle||['std','std','std'])[2])}</div>
+  <p class="setnote">性格会随本副积分变化：分越少越想以小博大（大胆/搏命）或更谨慎（防守）；领先则偏防守或贪胡。名字只在「重开」时重抽。</p>
 
   <div class="setsec">坐庄 · 连庄</div>
   <div class="setrow"><label>坐庄规则</label>${sel('dealerKeep',[[1,'谁胡谁当庄'],[0,'庄胡连庄 / 闲胡下家坐庄']],c.dealerKeep?1:0)}</div>

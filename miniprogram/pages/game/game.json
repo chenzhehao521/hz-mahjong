@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "杭州麻将",
+  "navigationStyle": "custom",
+  "pageOrientation": "landscape",
   "usingComponents": {}
 }
